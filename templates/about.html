@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}About Project - AI Resume Matcher{% endblock %}
+{% block content %}
+<h2 class="page-title">About Project</h2>
+<p class="page-sub">Machine Learning Lab - Individual Project</p>
+
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="card-box h-100">
+      <h3 class="card-title"><i class="bi bi-bullseye text-blue"></i> Objective</h3>
+      <p>Recruiters receive many resumes. This project shows how basic Machine Learning and NLP can (1) guess which job category a resume belongs to and (2) measure how well a resume fits a given job description, including which skills are present or missing.</p>
+
+      <h3 class="card-title mt-4"><i class="bi bi-cpu-fill text-blue"></i> ML Components</h3>
+      <div class="ml-block"><b>TF-IDF</b><span>Converts text to numbers. Words that are frequent in one resume but rare in other resumes get a high weight (TF = term frequency, IDF = inverse document frequency).</span></div>
+      <div class="ml-block"><b>Logistic Regression</b><span>A supervised classifier. It learns from labelled resumes (text -> category) and outputs a probability for every job category; the highest one is the prediction.</span></div>
+      <div class="ml-block"><b>Cosine Similarity</b><span>Not a trained model. It measures the angle between two TF-IDF vectors (resume and job description): 1 = identical direction, 0 = nothing in common.</span></div>
+      <div class="ml-block"><b>Skill Dictionary</b><span>A predefined list of about 150 skills. Matching a job's skills against the resume's skills gives matched and missing skills.</span></div>
+      <div class="ml-block"><b>Match Score</b><span>40% cosine similarity + 60% skill coverage, shown as one understandable percentage.</span></div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="card-box mb-3">
+      <h3 class="card-title"><i class="bi bi-layers-fill text-blue"></i> Technology Stack</h3>
+      <div class="chips">
+        {% for t in ['Python','Flask','Scikit-learn','Pandas','PyMuPDF','HTML','CSS','Bootstrap','JavaScript','Chart.js'] %}<span class="chip chip-neutral">{{ t }}</span>{% endfor %}
+      </div>
+    </div>
+    <div class="card-box mb-3">
+      <h3 class="card-title"><i class="bi bi-database-fill text-blue"></i> Dataset</h3>
+      <p class="mb-1">Kaggle <b>Resume Dataset</b> (Resume classification) with a <code>Category</code> column (job role) and a <code>Resume</code> column (text).</p>
+      {% if metrics %}<p class="small text-muted mb-0">Currently trained on {{ metrics.n_total_after_cleaning }} resumes in {{ metrics.n_classes }} categories.</p>{% endif %}
+    </div>
+    <div class="card-box">
+      <h3 class="card-title"><i class="bi bi-exclamation-triangle-fill text-orange"></i> Limitations</h3>
+      <ul class="small mb-0 ps-3">
+        <li>Only text PDFs work (no OCR for scanned images).</li>
+        <li>Skills outside the dictionary are not detected.</li>
+        <li>Cosine similarity compares words, not meaning (no semantic understanding).</li>
+        <li>The Kaggle dataset has a limited set of categories, so a resume from another field is forced into the closest one.</li>
+        <li>An educational demo - not for real hiring decisions.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="col-12">
+    <div class="card-box">
+      <h3 class="card-title"><i class="bi bi-diagram-3-fill text-blue"></i> System Pipeline</h3>
+      <div class="pipeline">
+        <div>PDF Resume</div><i class="bi bi-arrow-right"></i>
+        <div>PyMuPDF text extraction</div><i class="bi bi-arrow-right"></i>
+        <div>Text cleaning</div><i class="bi bi-arrow-right"></i>
+        <div>TF-IDF vectors</div><i class="bi bi-arrow-right"></i>
+        <div>Logistic Regression<br><small>category</small></div><i class="bi bi-plus-lg"></i>
+        <div>Cosine Similarity<br><small>match %</small></div><i class="bi bi-plus-lg"></i>
+        <div>Skill comparison</div><i class="bi bi-arrow-right"></i>
+        <div class="end">Dashboard</div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

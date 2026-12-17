@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Model Performance - AI Resume Matcher{% endblock %}
+{% block content %}
+<h2 class="page-title">Model Performance</h2>
+<p class="page-sub">All numbers below were computed by <code>train_model.py</code> on the held-out test set - nothing is hard-coded.</p>
+
+{% if not metrics %}
+  <div class="card-box empty-state"><i class="bi bi-hourglass"></i><h4>No metrics yet</h4>
+    <p>Run <code>python train_model.py</code> first.</p></div>
+{% else %}
+
+<div class="row g-3">
+  <div class="col-6 col-lg-3"><div class="card-box metric-card"><span>Accuracy</span><b>{{ '%.2f'|format(metrics.accuracy) }}</b><small>correct / total</small></div></div>
+  <div class="col-6 col-lg-3"><div class="card-box metric-card"><span>Precision</span><b>{{ '%.2f'|format(metrics.precision_macro) }}</b><small>macro average</small></div></div>
+  <div class="col-6 col-lg-3"><div class="card-box metric-card"><span>Recall</span><b>{{ '%.2f'|format(metrics.recall_macro) }}</b><small>macro average</small></div></div>
+  <div class="col-6 col-lg-3"><div class="card-box metric-card"><span>F1-Score</span><b>{{ '%.2f'|format(metrics.f1_macro) }}</b><small>macro average</small></div></div>
+</div>
+
+<div class="row g-3 mt-1">
+  <div class="col-lg-4">
+    <div class="card-box h-100">
+      <h3 class="card-title"><i class="bi bi-database-fill text-blue"></i> Dataset &amp; Split</h3>
+      <table class="table table-sm info-table mb-0">
+        <tr><td>Resumes used (after cleaning)</td><td>{{ metrics.n_total_after_cleaning }}</td></tr>
+        <tr><td>Duplicates removed</td><td>{{ metrics.duplicates_removed }}</td></tr>
+        <tr><td>Job categories</td><td>{{ metrics.n_classes }}</td></tr>
+        <tr><td>Training set (80%)</td><td>{{ metrics.n_train }}</td></tr>
+        <tr><td>Test set (20%)</td><td>{{ metrics.n_test }}</td></tr>
+        <tr><td>Training accuracy</td><td>{{ '%.2f'|format(metrics.train_accuracy) }}</td></tr>
+        <tr><td>Weighted F1</td><td>{{ '%.2f'|format(metrics.f1_weighted) }}</td></tr>
+      </table>
+      <p class="small text-muted mt-2 mb-0">Duplicates are removed <em>before</em> the split so that the same resume cannot appear in both train and test sets (data leakage).</p>
+    </div>
+  </div>
+  <div class="col-lg-8">
+    <div class="card-box h-100">
+      <h3 class="card-title"><i class="bi bi-bar-chart-fill text-blue"></i> Per-Category Precision / Recall / F1</h3>
+      <div class="chart-wrap" id="perClassWrap"><canvas id="perClassChart"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mt-1">
+  <div class="col-12">
+    <div class="card-box">
+      <h3 class="card-title"><i class="bi bi-grid-3x3-gap-fill text-blue"></i> Confusion Matrix (test set)</h3>
+      <p class="small text-muted">Rows = actual category, columns = predicted category. Numbers on the diagonal are correct predictions; any number off the diagonal is a mistake. Hover a cell for details.</p>
+      <div class="cm-scroll"><table class="cm-table" id="cmTable"></table></div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card-box h-100">
+      <h3 class="card-title"><i class="bi bi-pie-chart-fill text-blue"></i> Class Distribution (dataset)</h3>
+      <div class="chart-wrap" id="distWrap"><canvas id="distChart"></canvas></div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card-box h-100">
+      <h3 class="card-title"><i class="bi bi-question-circle-fill text-blue"></i> What do these metrics mean?</h3>
+      <dl class="metric-help">
+        <dt>Accuracy</dt><dd>Out of all test resumes, the fraction classified correctly.</dd>
+        <dt>Precision</dt><dd>When the model says "Data Science", how often is it right? TP / (TP + FP)</dd>
+        <dt>Recall</dt><dd>Of all real "Data Science" resumes, how many did the model find? TP / (TP + FN)</dd>
+        <dt>F1-Score</dt><dd>Harmonic mean of precision and recall - one balanced number.</dd>
+        <dt>Macro average</dt><dd>Metric computed per category, then averaged equally (every category counts the same).</dd>
+      </dl>
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}
+{% block scripts %}
+{% if metrics %}
+<script src="{{ url_for('static', filename='vendor/chart.umd.js') }}"></script>
+<script>const METRICS = {{ metrics|tojson }};</script>
+<script src="{{ url_for('static', filename='js/performance.js') }}"></script>
+{% endif %}
+{% endblock %}

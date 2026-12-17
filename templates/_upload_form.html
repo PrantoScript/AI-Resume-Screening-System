@@ -1,0 +1,30 @@
+{# Reusable upload + job-description form (used on Home and Resume Analysis) #}
+<form action="{{ url_for('analysis') }}" method="post" enctype="multipart/form-data" id="analyzeForm" class="analyze-form">
+  <label class="form-label fw-semibold small">Upload Resume (PDF)</label>
+  <div class="drop-zone" id="dropZone">
+    <i class="bi bi-cloud-arrow-up-fill drop-icon"></i>
+    <p class="mb-1">Drag &amp; drop your resume here</p>
+    <p class="text-muted small mb-2">or</p>
+    <button type="button" class="btn btn-primary btn-sm px-3" id="chooseBtn">Choose File</button>
+    <input type="file" name="resume" id="resumeInput" accept="application/pdf,.pdf" hidden>
+    <div class="file-name" id="fileName"></div>
+  </div>
+
+  <div class="or-divider"><span>AND</span></div>
+
+  <label for="job_description" class="form-label fw-semibold small">Job Description</label>
+  <div class="jd-box">
+    <i class="bi bi-briefcase"></i>
+    <textarea name="job_description" id="job_description" rows="{{ rows|default(5) }}"
+      placeholder="Paste the job description here...">{{ job_text|default('') }}</textarea>
+  </div>
+  <div class="d-flex justify-content-between small text-muted mt-1">
+    <button type="button" class="btn btn-link btn-sm p-0" id="sampleJdBtn">Use sample job description</button>
+    <span id="wordCount">0 words</span>
+  </div>
+
+  <button type="submit" class="btn btn-analyze w-100 mt-3" id="analyzeBtn">
+    <span class="btn-label"><i class="bi bi-stars me-1"></i> Analyze Resume</span>
+    <span class="btn-loading d-none"><span class="spinner-border spinner-border-sm me-2"></span>Analyzing...</span>
+  </button>
+</form>

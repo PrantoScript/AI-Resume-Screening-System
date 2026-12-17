@@ -1,0 +1,3 @@
+We are looking for a Python Developer to build web applications using Django and Flask.
+Required skills: Python, Django, SQL, PostgreSQL, REST API, Git, Docker, AWS, HTML, CSS and JavaScript.
+Experience with Agile, unit testing and CI/CD is a plus. Good communication and problem solving skills are expected.

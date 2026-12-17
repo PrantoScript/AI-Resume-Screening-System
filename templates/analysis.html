@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}Resume Analysis - AI Resume Matcher{% endblock %}
+{% block content %}
+<h2 class="page-title">Resume Analysis</h2>
+<p class="page-sub">Upload a PDF resume and paste a job description to see the ML-based match result.</p>
+
+<div class="row g-3">
+  <!-- Form -->
+  <div class="col-xl-5">
+    <div class="card-box">
+      <h3 class="card-title"><i class="bi bi-cloud-arrow-up-fill text-blue"></i> Analyze a Resume</h3>
+      {% set rows = 9 %}
+      {% include "_upload_form.html" %}
+    </div>
+  </div>
+
+  <!-- Result -->
+  <div class="col-xl-7" id="resultPanel">
+  {% if result %}
+    <div class="card-box">
+      <h3 class="card-title"><i class="bi bi-check-circle-fill text-green"></i> Analysis Result
+        <small class="text-muted fw-normal ms-2">{{ result.filename }}</small></h3>
+
+      <div class="row g-3">
+        <!-- Match score -->
+        <div class="col-md-6">
+          <div class="res-tile tile-green">
+            <div class="tile-label"><i class="bi bi-bullseye"></i> Match Score</div>
+            <div class="score-big" data-count="{{ result.score }}">0%</div>
+            <div class="progress score-bar"><div class="progress-bar bg-{{ result.color }}" style="width:0" data-width="{{ result.score }}"></div></div>
+            <span class="badge text-bg-{{ result.color }} mt-2">{{ result.label }}</span>
+          </div>
+        </div>
+        <!-- Predicted category -->
+        <div class="col-md-6">
+          <div class="res-tile tile-blue">
+            <div class="tile-label"><i class="bi bi-laptop"></i> Predicted Job Category</div>
+            <div class="cat-big">{{ result.predicted }}</div>
+            <div class="small text-muted mb-2">Confidence: <b>{{ result.confidence }}%</b></div>
+            {% for t in result.top3 %}
+            <div class="top3-row"><span>{{ t.label }}</span>
+              <div class="progress"><div class="progress-bar" style="width:0" data-width="{{ t.prob }}"></div></div>
+              <em>{{ t.prob }}%</em></div>
+            {% endfor %}
+          </div>
+        </div>
+
+        <!-- Score breakdown -->
+        <div class="col-12">
+          <div class="breakdown">
+            <div><span>Cosine (text) similarity</span><b>{{ result.cosine }}%</b></div>
+            <div><span>Skill coverage</span><b>{{ result.skill_pct if result.skill_pct is not none else 'n/a' }}{{ '%' if result.skill_pct is not none }}</b></div>
+            <div><span>Job description looks like</span><b>{{ result.job_category }}</b></div>
+            <div><span>Resume words read</span><b>{{ result.words }}</b></div>
+          </div>
+          <div class="small text-muted mt-1">Match Score = 40% × cosine similarity + 60% × skill coverage.</div>
+        </div>
+
+        <!-- Skills -->
+        <div class="col-md-6">
+          <div class="res-tile tile-ok h-100">
+            <div class="tile-label"><i class="bi bi-check-circle-fill text-green"></i> Matched Skills ({{ result.matched|length }})</div>
+            <div class="chips">
+              {% for s in result.matched %}<span class="chip chip-ok">{{ s }}</span>{% else %}<span class="text-muted small">No matching skills found.</span>{% endfor %}
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="res-tile tile-bad h-100">
+            <div class="tile-label"><i class="bi bi-exclamation-circle-fill text-red"></i> Missing Skills ({{ result.missing|length }})</div>
+            <div class="chips">
+              {% for s in result.missing %}<span class="chip chip-bad">{{ s }}</span>{% else %}<span class="text-muted small">Nothing missing - great!</span>{% endfor %}
+            </div>
+          </div>
+        </div>
+
+        <!-- Insight -->
+        <div class="col-12">
+          <div class="insight"><i class="bi bi-lightbulb-fill"></i>
+            <div><strong>Key Insights</strong><div>{{ result.insight }}</div></div></div>
+        </div>
+
+        <!-- Extra skills -->
+        <div class="col-12">
+          <a class="small text-decoration-none" data-bs-toggle="collapse" href="#extraSkills">
+            <i class="bi bi-chevron-down"></i> Other skills found in your resume ({{ result.extra|length }})</a>
+          <div class="collapse mt-2" id="extraSkills">
+            <div class="chips">{% for s in result.extra %}<span class="chip chip-neutral">{{ s }}</span>{% else %}<span class="text-muted small">None.</span>{% endfor %}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  {% else %}
+    <div class="card-box empty-state">
+      <i class="bi bi-clipboard-data"></i>
+      <h4>Your result will appear here</h4>
+      <p>Upload a PDF resume, paste a job description and press <b>Analyze Resume</b>.<br>
+         Need a quick test? Use the sample resume in the <code>sample/</code> folder.</p>
+    </div>
+  {% endif %}
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+{% if result %}<script>document.getElementById('resultPanel').scrollIntoView({behavior:'smooth', block:'start'});</script>{% endif %}
+{% endblock %}
